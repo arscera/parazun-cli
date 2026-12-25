@@ -472,6 +472,16 @@ def test_the_reviews_command_names_the_parameters_of_the_api(monkeypatch):
     }
 
 
+def test_the_reviews_command_sends_the_rating_sort_verbatim(monkeypatch):
+    """The CLI translates no enumeration: the API receives the value given."""
+    result, seen = _run(
+        monkeypatch, ["product", "reviews", "B00FLYWNYQ", "--sort-by", "rating"]
+    )
+    assert result.exit_code == 0
+    assert seen["path"] == "/product/reviews"
+    assert seen["params"] == {"asin": "B00FLYWNYQ", "sort_by": "rating"}
+
+
 def test_the_related_command_asks_for_the_related_asins(monkeypatch):
     """The path of the API is the path of the command."""
     result, seen = _run(monkeypatch, ["product", "related", "B00FLYWNYQ"])

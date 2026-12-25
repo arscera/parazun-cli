@@ -230,7 +230,7 @@ def product_reviews(
     ),
     region: str = region_option(),
     sort_by: str = _option(
-        "The sort of the reviews: helpful or recent. The default is the default of the API."
+        "The sort of the reviews: helpful, recent or rating. The default is the default of the API."
     ),
     reviewer_type: str = _option(
         "The reviews of all the reviewers, or of the buyers. The default is the default of the API."

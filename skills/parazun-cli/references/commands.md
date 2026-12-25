@@ -63,7 +63,7 @@ script does not carry a copy that drifts.
 | `region` | `US` | the marketplaces of Amazon |
 | `page` | `1` | |
 | `size` (of the categories) | `1000` | |
-| `sort_by` (of the reviews) | `helpful` | `helpful`, `recent` |
+| `sort_by` (of the reviews) | `helpful` | `helpful`, `recent`, `rating` |
 | `reviewer_type` (of the reviews) | `all_reviews` | `all_reviews`, `avp_only_reviews` |
 | `format_type` (of the reviews) | `all_formats` | `all_formats`, `current_format` |
 | `media_type` (of the reviews) | `all_contents` | `all_contents`, `media_reviews_only` |
