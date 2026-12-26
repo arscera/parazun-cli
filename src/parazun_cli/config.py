@@ -64,10 +64,34 @@ def region() -> str | None:
     return os.getenv("PARAZUN_REGION", "").strip() or None
 
 
+def environment_file() -> Path:
+    """The host environment file the key may be kept in."""
+    return Path.home() / ".env"
+
+
+def _key_from_the_host_file() -> str | None:
+    """The API key of the host environment file, or None when there is none."""
+    try:
+        lines = environment_file().read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return None
+    for line in lines:
+        if line.startswith("PARAZUN_API_KEY="):
+            value = line.split("=", 1)[1].strip().strip('"').strip("'")
+            return value or None
+    return None
+
+
 def api_key() -> str | None:
-    """The API key of the environment, when there is one."""
+    """The API key of the environment, or of the host environment file.
+
+    The environment comes first. The host environment file is the fallback,
+    so a machine that keeps its key there needs no export.
+    """
     value = os.getenv("PARAZUN_API_KEY", "").strip()
-    return value if value else None
+    if value:
+        return value
+    return _key_from_the_host_file()
 
 
 def expiry(seconds: int) -> str:

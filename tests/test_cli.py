@@ -20,6 +20,9 @@ from parazun_cli import cli, client, config, oauth
 def a_private_config_dir(tmp_path, monkeypatch):
     """Every test writes its credentials into its own directory."""
     monkeypatch.setenv("PARAZUN_CONFIG_DIR", str(tmp_path / "config"))
+    # The host environment file of this machine may hold a key, and the CLI
+    # reads it after the environment. Every test points at its own file.
+    monkeypatch.setattr(config, "environment_file", lambda: tmp_path / "host.env")
 
 
 # The real client of httpx, captured before any test replaces it. The
@@ -70,6 +73,18 @@ def test_a_token_that_is_past_its_hour_is_expired():
     """The token of an hour ago is expired."""
     assert _credentials(expires_at=config.expiry(-1)).is_expired()
     assert not _credentials(expires_at=config.expiry(3600)).is_expired()
+
+
+def test_the_key_of_the_host_file_is_read_and_the_environment_wins(monkeypatch, tmp_path):
+    """The environment comes first; the host environment file is the fallback."""
+    monkeypatch.delenv("PARAZUN_API_KEY", raising=False)
+    assert config.api_key() is None
+
+    (tmp_path / "host.env").write_text('PARAZUN_API_KEY="the-file-key"\n', encoding="utf-8")
+    assert config.api_key() == "the-file-key"
+
+    monkeypatch.setenv("PARAZUN_API_KEY", "the-env-key")
+    assert config.api_key() == "the-env-key"
 
 
 def test_the_device_code_is_read_from_the_answer_of_the_provider(monkeypatch):
@@ -236,6 +251,25 @@ def test_the_client_sends_the_api_key_when_there_is_no_token(monkeypatch):
     api = client.ApiClient(key="the-api-key")
     api.request("GET", "/product/")
     assert seen["authorization"] == "Api-Key the-api-key"
+
+
+def test_the_default_timeout_covers_a_slow_read(monkeypatch):
+    """A read that takes longer than 120 s is waited for."""
+    seen = {}
+
+    def handler(request):
+        return httpx.Response(200, json={"ok": True})
+
+    def factory(*args, **kwargs):
+        seen["timeout"] = kwargs.get("timeout")
+        kwargs["transport"] = httpx.MockTransport(handler)
+        return REAL_CLIENT(*args, **kwargs)
+
+    monkeypatch.setattr(httpx, "Client", factory)
+    api = client.ApiClient(key="the-api-key")
+    assert api.timeout == 150.0
+    api.request("GET", "/product/")
+    assert seen["timeout"] == 150.0
 
 
 def test_the_key_of_the_environment_wins_over_the_token_of_the_sign_in(monkeypatch):
@@ -715,6 +749,7 @@ def test_the_refresh_of_a_revoked_device_says_what_to_do(monkeypatch):
 
 def test_the_command_of_a_revoked_device_says_what_to_do(monkeypatch):
     """The customer of a device that the portal revoked reads what to do."""
+    monkeypatch.delenv("PARAZUN_API_KEY", raising=False)
     config.store(_credentials(expires_at=config.expiry(-60)))
 
     def handler(request):
@@ -749,6 +784,7 @@ def test_the_message_of_a_dead_sign_in_names_the_idle_window(monkeypatch):
 
 def test_the_dead_sign_in_deletes_the_file_of_the_credentials(monkeypatch):
     """A file that holds a secret that cannot be used is deleted."""
+    monkeypatch.delenv("PARAZUN_API_KEY", raising=False)
     path = config.store(_credentials(expires_at=config.expiry(-60)))
 
     def handler(request):

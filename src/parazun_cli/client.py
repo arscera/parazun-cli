@@ -30,6 +30,12 @@ from . import config, oauth
 KEY_HEADER = "Api-Key"
 TOKEN_HEADER = "Bearer"
 
+# The timeout of a call. The measured path of a cold read is long: the first
+# read after a restart measured 112.66 s, and the edge answers 524 at 125 s,
+# so a client that gives up at 120 s loses an answer the origin still had.
+# 150 s covers the measured path with margin.
+DEFAULT_TIMEOUT = 150.0
+
 # The families of the headers that name the capacity of the customer. The
 # API sends a rate limit, an allowance and a credit balance on every
 # admitted answer, and a Retry-After on a refusal of the rate limit.
@@ -73,7 +79,7 @@ class ApiClient:
         self,
         credentials: config.Credentials | None = None,
         key: str | None = None,
-        timeout: float = 120.0,
+        timeout: float = DEFAULT_TIMEOUT,
     ):
         self.credentials = credentials
         self.key = key

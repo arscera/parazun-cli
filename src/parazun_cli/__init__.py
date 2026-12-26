@@ -5,4 +5,4 @@ with the access token. The API key of the environment is honoured as well,
 so a machine caller needs no browser.
 """
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
