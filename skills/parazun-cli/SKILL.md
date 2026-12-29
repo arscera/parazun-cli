@@ -182,6 +182,7 @@ use:
 | `parazun product summaries <ASIN>...` | the summaries of a list of products |
 | `parazun search <KEYWORD>` | the results of a search |
 | `parazun search aliases` | the indexes a search can use |
+| `parazun autocomplete <PREFIX>` | the search suggestions Amazon offers for a partial query |
 | `parazun category` | the categories of a marketplace |
 | `parazun category descendants <NODE_ID>` | the descendants of a category |
 | `parazun departments` | the departments of a marketplace |

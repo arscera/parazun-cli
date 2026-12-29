@@ -18,6 +18,7 @@ below is the shape of the CLI; the script is the shape of the API.
 | `parazun product summaries <ASIN>...` | `/product/summaries` | `--region`, `--format`, `--page`, `--all` |
 | `parazun search <KEYWORD>` | `/search` | `--region`, `--search-alias`, `--node-id`, `--page` |
 | `parazun search aliases` | `/search/aliases` | `--region` |
+| `parazun autocomplete <PREFIX>` | `/autocomplete` | `--region` |
 | `parazun category` | `/category` | `--region`, `--parent-id`, `--page`, `--size` |
 | `parazun category descendants <NODE_ID>` | `/category/descendants` | `--level` |
 | `parazun departments` | `/departments` | `--region` |
@@ -92,6 +93,7 @@ when the API takes `1` and `0`.
 | `product summaries` | a `BulkProducts`: the summaries of the products, with the price, the availability, the rating and the date |
 | `search` | a `RecommendedSearchResults`: the results, the page and the statistics of the search |
 | `search aliases` | a `SearchAliases`: the aliases a search can use |
+| `autocomplete` | an `Autocomplete`: the suggestions, each with the value and the type |
 | `category` | a `LargePage_ProductCategory_`: the categories with the node id, the name and the link |
 | `category descendants` | a `ProductCategoryDescendants`: the descendants of the category |
 | `departments` | a `Departments`: the departments with the alias, the name and the link |

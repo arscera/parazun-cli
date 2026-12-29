@@ -357,6 +357,21 @@ def search_aliases(
     _call("/search/aliases", _query(region=region))
 
 
+@app.command("autocomplete")
+def autocomplete(
+    prefix: list[str] = typer.Argument(
+        ..., metavar="PREFIX", help="The text typed into the search bar so far."
+    ),
+    region: str = region_option(),
+):
+    """Return the search suggestions Amazon's search bar offers for a partial query.
+
+    The prefix is one argument or several, and the words of the API hold
+    them separated by a space.
+    """
+    _call("/autocomplete", _query(region=region, prefix=" ".join(prefix)))
+
+
 # --------------------------------------------------------------- category
 
 

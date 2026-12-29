@@ -97,6 +97,7 @@ and the CLI asks for a new token.
 | `parazun product summaries <ASIN>...` | The summaries of a list of products. |
 | `parazun search <KEYWORD>` | The results of a search. |
 | `parazun search aliases` | The indexes that a search can use. |
+| `parazun autocomplete <PREFIX>` | The search suggestions Amazon's search bar offers for a partial query. |
 | `parazun category` | The categories of a marketplace. |
 | `parazun category descendants <NODE_ID>` | The descendants of a category. |
 | `parazun departments` | The departments of a marketplace. |

@@ -560,6 +560,30 @@ def test_the_search_aliases_command_asks_for_the_indexes(monkeypatch):
     assert seen["path"] == "/search/aliases"
 
 
+def test_the_autocomplete_command_asks_for_the_suggestions(monkeypatch):
+    """The suggestions of the search bar are a command of the CLI."""
+    result, seen = _run(monkeypatch, ["autocomplete", "coffee"])
+    assert result.exit_code == 0
+    assert seen["path"] == "/autocomplete"
+    assert seen["params"] == {"prefix": "coffee"}
+
+
+def test_the_autocomplete_command_takes_the_prefix_one_by_one(monkeypatch):
+    """The prefix is one argument or several, joined by a space like the search."""
+    result, seen = _run(monkeypatch, ["autocomplete", "coffee", "grinder"])
+    assert result.exit_code == 0
+    assert seen["path"] == "/autocomplete"
+    assert seen["params"] == {"prefix": "coffee grinder"}
+
+
+def test_the_autocomplete_command_sends_the_marketplace(monkeypatch):
+    """The autocomplete command carries the marketplace like the search."""
+    result, seen = _run(monkeypatch, ["autocomplete", "iphone", "--region", "JP"])
+    assert result.exit_code == 0
+    assert seen["path"] == "/autocomplete"
+    assert seen["params"] == {"prefix": "iphone", "region": "JP"}
+
+
 def test_the_category_command_asks_for_the_categories(monkeypatch):
     """A noun whose operation needs no argument runs with no argument."""
     result, seen = _run(monkeypatch, ["category"])
